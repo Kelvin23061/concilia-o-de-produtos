@@ -17,6 +17,36 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // ---------- tema claro / escuro ----------
+  const THEME_STORAGE_KEY = 'conciliacao-nfe-theme';
+  const themeToggle = $('btn-theme');
+
+  function applyTheme(theme){
+    const isLight = theme === 'light';
+    document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+    document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+    themeToggle.setAttribute('aria-label', isLight ? 'Ativar tema escuro' : 'Ativar tema claro');
+    themeToggle.setAttribute('title', isLight ? 'Ativar tema escuro' : 'Ativar tema claro');
+    themeToggle.setAttribute('aria-pressed', String(isLight));
+    $('theme-toggle-icon').textContent = isLight ? '☾' : '☀';
+    $('theme-toggle-label').textContent = isLight ? 'Tema escuro' : 'Tema claro';
+  }
+
+  let initialTheme = 'dark';
+  try{
+    if(localStorage.getItem(THEME_STORAGE_KEY) === 'light') initialTheme = 'light';
+  } catch(err){
+    // sem armazenamento disponível, o tema escuro continua como padrão
+  }
+  applyTheme(initialTheme);
+
+  themeToggle.addEventListener('click', ()=>{
+    const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(nextTheme);
+    try{ localStorage.setItem(THEME_STORAGE_KEY, nextTheme); }
+    catch(err){ /* a troca de tema funciona mesmo sem persistência */ }
+  });
+
   // ---------- helpers ----------
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
